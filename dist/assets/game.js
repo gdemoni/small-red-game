@@ -419,14 +419,23 @@
       return {
         skyTop: '#C9D9E6', skyBottom: '#EAF1F5', ground: '#B9C9D6',
         lane: 'rgba(255,255,255,0.45)', boxTop: '#EAF1F5', boxSide: '#D3E0EA',
-        far: '#A9BCCC', dash: 'rgba(80,100,115,0.4)'
+        far: '#A9BCCC', dash: 'rgba(80,100,115,0.4)',
+        bWall: '#D7E2EC', bWall2: '#CBD9E6', bRoof: '#B4C7D6', bWindow: '#F4F9FC',
+        treeTop: '#A8C3A0', treeTrunk: '#9B8466', lampGlow: '#FFE9A8'
       };
     }
     return {
       skyTop: '#F7E3B8', skyBottom: '#FDF6E6', ground: '#EED3A6',
       lane: 'rgba(255,255,255,0.55)', boxTop: '#FAF0DC', boxSide: '#E8D4AC',
-      far: '#E0C08E', dash: 'rgba(160,125,75,0.4)'
+      far: '#E0C08E', dash: 'rgba(160,125,75,0.4)',
+      bWall: '#F0E0C4', bWall2: '#E9D6B4', bRoof: '#D8BB8E', bWindow: '#FFFDF6',
+      treeTop: '#BFD4A0', treeTrunk: '#A98F6B', lampGlow: '#FFE9A8'
     };
+  }
+
+  function hash(n) {
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
   }
 
   function roundRect(x, y, w, h, r) {
@@ -452,8 +461,44 @@
     ctx.fillRect(0, 0, W, horizonY + 1);
     ctx.fillStyle = pal.ground;
     ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    // 地平线远景建筑剪影（色调偏浅，层次感）
+    drawSkyline(horizonY);
+  }
+
+  function drawSkyline(baseY) {
+    var pal = palette();
+    var i;
+    ctx.save();
+    // 远景第一层（更高更浅）
     ctx.fillStyle = pal.far;
-    ctx.fillRect(0, horizonY - 3, W, 6);
+    var seg = 0;
+    for (i = 0; i < 26; i++) {
+      var w = 22 + hash(i) * 46;
+      var h = 18 + hash(i + 50) * 46;
+      var x = seg;
+      var roof = baseY - h;
+      var kind = Math.floor(hash(i + 9) * 3);
+      if (kind === 0) {
+        // 平顶楼
+        ctx.fillRect(x, roof, w, h);
+      } else if (kind === 1) {
+        // 尖顶楼
+        ctx.beginPath();
+        ctx.moveTo(x, baseY);
+        ctx.lineTo(x + w / 2, roof - 12);
+        ctx.lineTo(x + w, baseY);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 带塔楼的楼
+        ctx.fillRect(x, roof, w, h);
+        ctx.fillRect(x + w * 0.3, roof - 10, w * 0.4, 10);
+      }
+      seg += w + 3;
+      if (seg > W) break;
+    }
+    ctx.restore();
   }
 
   function drawTrack() {
@@ -485,36 +530,161 @@
       ctx.stroke();
     }
     ctx.restore();
+
+    // 道路两侧透视建筑、树木、路灯
+    drawRoadside();
+  }
+
+  function drawRoadside() {
+    var pal = palette();
+    var step = 8;
+    var count = Math.floor(ZFAR / step);
+    var i;
+    for (i = 0; i < count; i++) {
+      var z = (i + 0.5) * step - groundOffset;
+      if (z < 0.6 || z > ZFAR) continue;
+      var p = project(0, z);
+      var s = p.s;
+      var edgeX = centerX + W * 0.44 * s; // 道路右侧边缘
+      // 右侧建筑（两种随机类型）
+      var kind = Math.floor(hash(i * 3) * 3);
+      if (kind === 0) drawBuilding(edgeX + W * 0.04 * s, p.y, s, i, pal);
+      else if (kind === 1) drawTree(edgeX + W * 0.06 * s, p.y, s, i, pal);
+      else drawLamp(edgeX + W * 0.05 * s, p.y, s, i, pal);
+      // 左侧对称（略稀疏）
+      if (i % 2 === 0) {
+        var kindL = Math.floor(hash(i * 3 + 17) * 3);
+        if (kindL === 0) drawBuilding(centerX - W * 0.44 * s - W * 0.04 * s, p.y, s, i + 100, pal);
+        else if (kindL === 1) drawTree(centerX - W * 0.44 * s - W * 0.06 * s, p.y, s, i + 100, pal);
+        else drawLamp(centerX - W * 0.44 * s - W * 0.05 * s, p.y, s, i + 100, pal);
+      }
+    }
+  }
+
+  function drawBuilding(cx, baseY, s, seed, pal) {
+    var w = W * 0.13 * s;
+    var h = W * (0.16 + hash(seed) * 0.14) * s;
+    var topY = baseY - h;
+    // 楼体
+    ctx.fillStyle = pal.bWall;
+    ctx.fillRect(cx - w / 2, topY, w, h);
+    // 侧面（深度）
+    ctx.fillStyle = pal.bWall2;
+    ctx.fillRect(cx + w / 2, topY, w * 0.28, h);
+    // 屋顶
+    ctx.fillStyle = pal.bRoof;
+    ctx.fillRect(cx - w / 2 - 1, topY - w * 0.08, w + w * 0.28 + 2, w * 0.08);
+    // 窗户
+    ctx.fillStyle = pal.bWindow;
+    var rows = Math.max(1, Math.floor(h / (w * 0.34)));
+    var cols = 2;
+    var r, c;
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        var wx = cx - w / 2 + w * 0.14 + c * w * 0.42;
+        var wy = topY + w * 0.14 + r * w * 0.34;
+        if (wy + w * 0.12 > baseY) break;
+        ctx.fillRect(wx, wy, w * 0.2, w * 0.14);
+      }
+    }
+  }
+
+  function drawTree(cx, baseY, s, seed, pal) {
+    var h = W * (0.1 + hash(seed) * 0.06) * s;
+    var trunkH = h * 0.35;
+    var topY = baseY - h;
+    ctx.fillStyle = pal.treeTrunk;
+    ctx.fillRect(cx - W * 0.008 * s, baseY - trunkH, W * 0.016 * s, trunkH);
+    // 树冠（几团圆形）
+    ctx.fillStyle = pal.treeTop;
+    var cr = W * 0.035 * s;
+    ctx.beginPath();
+    ctx.arc(cx, topY, cr, 0, Math.PI * 2);
+    ctx.arc(cx - cr * 0.7, topY + cr * 0.6, cr * 0.7, 0, Math.PI * 2);
+    ctx.arc(cx + cr * 0.7, topY + cr * 0.6, cr * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawLamp(cx, baseY, s, seed, pal) {
+    var h = W * 0.13 * s;
+    var topY = baseY - h;
+    ctx.strokeStyle = '#6b5f57';
+    ctx.lineWidth = W * 0.006 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY);
+    ctx.lineTo(cx, topY);
+    ctx.stroke();
+    // 灯头
+    ctx.fillStyle = pal.lampGlow;
+    ctx.beginPath();
+    ctx.arc(cx, topY, W * 0.014 * s, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawStickmanBack(cx, feetY, sizeScale, run) {
     var s = (Math.min(W * 0.1, 30) / 16) * sizeScale;
     var headR = 13 * s;
-    var bodyTop = feetY - 60 * s;
-    var hipY = feetY - 28 * s;
+    // 跑步时轻微上下弹跳
+    var bounce = run ? Math.abs(Math.sin(player.phase * 6)) * 4 * s : 0;
+    var fy = feetY - bounce;
+    var bodyTop = fy - 60 * s;
+    var hipY = fy - 28 * s;
     var headCY = bodyTop - headR - 1 * s;
 
     var swing = run ? Math.sin(player.phase * 6) * 9 * s : 0;
     var swing2 = run ? Math.sin(player.phase * 6 + Math.PI) * 9 * s : 0;
 
+    // 脚下阴影
     ctx.save();
-    ctx.strokeStyle = '#2b2b2b';
-    ctx.lineWidth = 4 * s;
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.beginPath();
+    ctx.ellipse(cx, feetY + 3 * s, 16 * s, 4 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // 腿（深色裤子）
+    ctx.strokeStyle = '#4a4f57';
+    ctx.lineWidth = 4.6 * s;
     ctx.beginPath();
     ctx.moveTo(cx, hipY);
-    ctx.lineTo(cx - 9 * s + swing * 0.3, feetY);
+    ctx.lineTo(cx - 9 * s + swing * 0.3, fy);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(cx, hipY);
-    ctx.lineTo(cx + 9 * s + swing2 * 0.3, feetY);
+    ctx.lineTo(cx + 9 * s + swing2 * 0.3, fy);
     ctx.stroke();
+
+    // 鞋子
+    ctx.fillStyle = '#2b2b2b';
+    ctx.beginPath();
+    ctx.ellipse(cx - 9 * s + swing * 0.3 - 1 * s, fy + 1 * s, 5 * s, 3 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + 9 * s + swing2 * 0.3 + 1 * s, fy + 1 * s, 5 * s, 3 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 躯干（上衣）
+    ctx.strokeStyle = '#C0605A';
+    ctx.lineWidth = 9 * s;
     ctx.beginPath();
     ctx.moveTo(cx, bodyTop);
     ctx.lineTo(cx, hipY);
     ctx.stroke();
+    // 上衣下摆
+    ctx.strokeStyle = '#C0605A';
+    ctx.lineWidth = 9 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx, bodyTop + 2 * s);
+    ctx.lineTo(cx, hipY + 1 * s);
+    ctx.stroke();
+
+    // 手臂（肤色，背影向外摆）
+    ctx.strokeStyle = '#2b2b2b';
+    ctx.lineWidth = 4 * s;
     ctx.beginPath();
     ctx.moveTo(cx, bodyTop + 9 * s);
     ctx.lineTo(cx - 15 * s, bodyTop + 22 * s + swing);
@@ -523,16 +693,29 @@
     ctx.moveTo(cx, bodyTop + 9 * s);
     ctx.lineTo(cx + 15 * s, bodyTop + 22 * s + swing2);
     ctx.stroke();
+
+    // 头
     ctx.beginPath();
     ctx.arc(cx, headCY, headR, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
+    ctx.strokeStyle = '#2b2b2b';
+    ctx.lineWidth = 4 * s;
     ctx.stroke();
+    // 头发高光
+    ctx.fillStyle = '#F0EBDD';
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.32, headCY - headR * 0.35, headR * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 呆毛
+    ctx.strokeStyle = '#2b2b2b';
     ctx.beginPath();
     ctx.moveTo(cx, headCY - headR);
     ctx.quadraticCurveTo(cx + 4 * s, headCY - headR - 8 * s, cx - 3 * s, headCY - headR - 5 * s);
     ctx.stroke();
 
+    // 碰撞冒汗
     if (performance.now() < player.hitFlash) {
       ctx.fillStyle = '#7FB6E0';
       ctx.beginPath();
@@ -951,16 +1134,36 @@
     var bodyTop = -60 * s;
     var hipY = -28 * s;
     var headCY = bodyTop - headR - 1 * s;
-    cx.strokeStyle = '#2b2b2b';
-    cx.lineWidth = 4 * s;
     cx.lineCap = 'round';
+    cx.lineJoin = 'round';
+    // 影子
+    cx.fillStyle = 'rgba(0,0,0,0.12)';
+    cx.beginPath(); cx.ellipse(0, feetY + 3 * s, 16 * s, 4 * s, 0, 0, Math.PI * 2); cx.fill();
+    // 腿（裤子）
+    cx.strokeStyle = '#4a4f57';
+    cx.lineWidth = 4.6 * s;
     cx.beginPath(); cx.moveTo(0, hipY); cx.lineTo(-9 * s, feetY); cx.stroke();
     cx.beginPath(); cx.moveTo(0, hipY); cx.lineTo(9 * s, feetY); cx.stroke();
-    cx.beginPath(); cx.moveTo(0, bodyTop); cx.lineTo(0, hipY); cx.stroke();
+    // 鞋
+    cx.fillStyle = '#2b2b2b';
+    cx.beginPath(); cx.ellipse(-10 * s, feetY + 1 * s, 5 * s, 3 * s, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(10 * s, feetY + 1 * s, 5 * s, 3 * s, 0, 0, Math.PI * 2); cx.fill();
+    // 上衣
+    cx.strokeStyle = '#C0605A';
+    cx.lineWidth = 9 * s;
+    cx.beginPath(); cx.moveTo(0, bodyTop); cx.lineTo(0, hipY + 1 * s); cx.stroke();
+    // 手臂
+    cx.strokeStyle = '#2b2b2b';
+    cx.lineWidth = 4 * s;
     cx.beginPath(); cx.moveTo(0, bodyTop + 9 * s); cx.lineTo(-15 * s, bodyTop + 22 * s); cx.stroke();
     cx.beginPath(); cx.moveTo(0, bodyTop + 9 * s); cx.lineTo(15 * s, bodyTop + 22 * s); cx.stroke();
+    // 头
     cx.beginPath(); cx.arc(0, headCY, headR, 0, Math.PI * 2);
-    cx.fillStyle = '#fff'; cx.fill(); cx.stroke();
+    cx.fillStyle = '#fff'; cx.fill();
+    cx.strokeStyle = '#2b2b2b'; cx.lineWidth = 4 * s; cx.stroke();
+    cx.fillStyle = '#F0EBDD';
+    cx.beginPath(); cx.arc(-headR * 0.32, headCY - headR * 0.35, headR * 0.22, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = '#2b2b2b';
     cx.beginPath(); cx.moveTo(0, headCY - headR); cx.quadraticCurveTo(4 * s, headCY - headR - 8 * s, -3 * s, headCY - headR - 5 * s); cx.stroke();
     cx.restore();
 
