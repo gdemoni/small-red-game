@@ -59,8 +59,25 @@
         <p class="quote">“今天也有在努力生活，已经很棒啦。”</p>
         <p class="credit">小红书：狐狸糊涂</p>
         <button id="btn-again" class="btn primary" type="button">再来一局</button>
+        <button id="btn-rank" class="btn ghost" type="button" hidden>查看排行榜</button>
         <button id="btn-save" class="btn ghost" type="button">保存成绩卡</button>
         <p id="save-status" class="status"></p>
+      </div>
+    </div>
+
+    <!-- 排行榜页 -->
+    <div id="screen-rank" class="screen center-screen hidden">
+      <div class="rank-card">
+        <h2>🏆 排行榜</h2>
+        <div id="rank-tabs" class="rank-tabs">
+          <button type="button" class="rank-tab active" data-period="all">总榜</button>
+          <button type="button" class="rank-tab" data-period="month">月榜</button>
+          <button type="button" class="rank-tab" data-period="week">周榜</button>
+          <button type="button" class="rank-tab" data-period="day">日榜</button>
+        </div>
+        <div id="rank-mine" class="rank-mine">加载中…</div>
+        <div id="rank-list" class="rank-list"></div>
+        <button id="btn-rank-back" class="btn ghost" type="button">返回成绩卡</button>
       </div>
     </div>
   </div>

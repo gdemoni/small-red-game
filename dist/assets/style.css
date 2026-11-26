@@ -186,8 +186,7 @@ body {
   padding: 28px 24px;
   text-align: center;
   box-shadow: 0 12px 40px rgba(43, 37, 33, 0.22);
-}
-.revive-card h2, .result-card h2 {
+}.revive-card h2, .result-card h2 {
   font-size: 20px;
   font-weight: 800;
   color: #2b2b2b;
@@ -231,3 +230,83 @@ body {
   color: #4a8f5b;
   min-height: 18px;
 }
+
+/* ---------- 排行榜卡片 ---------- */
+.rank-card {
+  width: 100%;
+  max-width: 360px;
+  max-height: 82vh;
+  background: #FFFDF8;
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(43, 37, 33, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+.rank-card h2 { font-size: 20px; font-weight: 800; color: #2b2b2b; }
+.rank-tabs {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.rank-tabs > * + * { margin-left: 8px; }
+.rank-tab {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 1px solid #E3D9CB;
+  background: #FBF6EC;
+  color: #6b5f57;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.rank-tab.active {
+  background: #C0605A;
+  color: #fff;
+  border-color: #C0605A;
+  font-weight: 700;
+}
+.rank-mine {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3a3230;
+  background: #F7EFE2;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.rank-list {
+  margin-top: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.rank-row:nth-child(odd) { background: #FBF6EC; }
+.rank-no { width: 40px; text-align: center; font-weight: 700; color: #8a7d74; }
+.rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #3a3230;
+}
+.rank-score { font-size: 13px; font-weight: 700; color: #C0605A; }
+.rank-empty {
+  text-align: center;
+  color: #9a8d84;
+  font-size: 13px;
+  padding: 24px 0;
+}
+.rank-card .btn { margin-top: 14px; }
