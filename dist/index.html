@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>社恐火柴人的一天</title>
+  <style>html,body{margin:0;background:#FDF3E0;}</style>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <!-- 顶部 HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-row">
+        <div class="hearts" id="hearts">❤❤❤</div>
+        <div class="score" id="score">得分：0</div>
+      </div>
+      <div class="hud-row hud-sub">
+        <span id="scene" class="scene-tag">独居的早晨</span>
+        <span class="meta"><span id="energy">✨ 0/10</span><span id="dist">🏃 0 米</span></span>
+      </div>
+    </div>
+
+    <!-- 开始页 -->
+    <div id="screen-start" class="screen start-screen">
+      <div class="start-panel">
+        <h1 class="title">社恐火柴人的一天</h1>
+        <p class="sub">今天也要勇敢出门！</p>
+        <p class="tip">左右滑动，躲开让你尴尬的瞬间。</p>
+        <p class="hearts-line">❤❤❤&nbsp;每局有 3 条命</p>
+        <p class="best-line" id="best-line" hidden>历史最远：<b id="best-value">0</b> 米</p>
+        <button id="btn-start" class="btn primary" type="button">开始挑战</button>
+        <p class="credit">来自：小红书「狐狸糊涂」</p>
+      </div>
+    </div>
+
+    <!-- 续命页 -->
+    <div id="screen-revive" class="screen center-screen hidden">
+      <div class="revive-card">
+        <div class="battery">🪫</div>
+        <h2>社交能量耗尽了</h2>
+        <p id="revive-desc" class="desc">你坚持了 0 米，躲过了 0 个尴尬瞬间。</p>
+        <p class="soft">不用着急，给火柴人一次继续前进的机会。</p>
+        <button id="btn-share" class="btn primary" type="button">分享给朋友，获得一次续命</button>
+        <button id="btn-end" class="btn ghost" type="button">这次先结束</button>
+      </div>
+    </div>
+
+    <!-- 成绩页 -->
+    <div id="screen-result" class="screen center-screen hidden">
+      <div class="result-card">
+        <h2>社恐火柴人生存报告</h2>
+        <div class="stat"><span>🏃 本次坚持</span><b id="r-dist">0 米</b></div>
+        <div class="stat"><span>🚧 躲过障碍</span><b id="r-dodge">0 个</b></div>
+        <div class="title-badge" id="r-title">社恐生存新手</div>
+        <p class="quote">“今天也有在努力生活，已经很棒啦。”</p>
+        <p class="credit">小红书：狐狸糊涂</p>
+        <button id="btn-again" class="btn primary" type="button">再来一局</button>
+        <button id="btn-save" class="btn ghost" type="button">保存成绩卡</button>
+        <p id="save-status" class="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./assets/game.js"></script>
+</body>
+</html>

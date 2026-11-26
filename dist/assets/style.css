@@ -1,0 +1,233 @@
+/* 社恐火柴人的一天 —— 样式
+   Chrome 61 基线：只用 Flexbox + margin 间距，物理属性，无逻辑属性/gap/clamp */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  background: #FDF3E0;
+  color: #2b2b2b;
+  overflow: hidden;
+}
+
+#app {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+}
+
+#game {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding-top: 12px;
+  padding-top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-left: 16px;
+  padding-right: 16px;
+  pointer-events: none;
+  z-index: 10;
+}
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hud-sub {
+  margin-top: 8px;
+}
+.hearts { font-size: 20px; letter-spacing: 2px; }
+.hearts .lost { opacity: 0.28; }
+.score {
+  font-size: 15px;
+  font-weight: 700;
+  color: #3a3230;
+  background: rgba(255,255,255,0.55);
+  padding: 4px 12px;
+  border-radius: 14px;
+}
+.scene-tag {
+  font-size: 13px;
+  color: #6b5f57;
+  background: rgba(255,255,255,0.5);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.meta { display: flex; }
+.meta > span {
+  font-size: 13px;
+  color: #3a3230;
+  background: rgba(255,255,255,0.55);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.meta > span:first-child { margin-right: 8px; }
+
+/* ---------- 通用屏幕 ---------- */
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.hidden { display: none !important; }
+
+.center-screen {
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 37, 33, 0.32);
+}
+
+/* ---------- 开始页 ---------- */
+.start-screen {
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0;
+  background: linear-gradient(to bottom, rgba(253,243,224,0) 0%, rgba(253,243,224,0.55) 42%, rgba(253,243,224,0.98) 68%, #FDF3E0 100%);
+}
+.start-panel {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding-bottom: 28px;
+  padding-bottom: calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+.title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #2b2b2b;
+}
+.sub {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #6b5f57;
+}
+.tip {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #3a3230;
+}
+.hearts-line {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #c0605a;
+  font-weight: 600;
+}
+.best-line {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6b5f57;
+}
+.best-line b { color: #3a3230; font-weight: 700; }
+.credit {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #9a8d84;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  border: none;
+  border-radius: 26px;
+  padding: 14px 20px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+  outline: none;
+}
+.btn:active { transform: scale(0.97); opacity: 0.9; }
+.primary {
+  margin-top: 24px;
+  color: #fff;
+  background: #C0605A;
+  box-shadow: 0 6px 16px rgba(192, 96, 90, 0.32);
+}
+.ghost {
+  margin-top: 12px;
+  color: #6b5f57;
+  background: transparent;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 10px 20px;
+}
+
+/* ---------- 续命 / 成绩卡片 ---------- */
+.revive-card, .result-card {
+  width: 100%;
+  max-width: 340px;
+  background: #FFFDF8;
+  border-radius: 22px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(43, 37, 33, 0.22);
+}
+.revive-card h2, .result-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2b2b2b;
+}
+.battery { font-size: 40px; margin-bottom: 8px; }
+.desc { margin-top: 14px; font-size: 15px; color: #3a3230; line-height: 1.6; }
+.soft { margin-top: 10px; font-size: 13px; color: #8a7d74; line-height: 1.6; }
+
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #F7EFE2;
+  border-radius: 14px;
+  font-size: 15px;
+  color: #6b5f57;
+}
+.stat b { font-size: 18px; color: #2b2b2b; }
+.title-badge {
+  margin-top: 18px;
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 18px;
+  background: #F2C4C4;
+  color: #7a3b3b;
+  font-size: 15px;
+  font-weight: 700;
+}
+.quote {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #8a7d74;
+  line-height: 1.7;
+}
+.result-card .credit { margin-top: 10px; }
+.status {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #4a8f5b;
+  min-height: 18px;
+}
